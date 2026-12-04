@@ -6,6 +6,14 @@
       id: 'fog-smoke',
       name: 'Fog Smoke',
       location: 'North Royalton, Ohio',
+      street: '12671 State Rd',
+      cityLine: 'North Royalton, OH 44133',
+      phone: '(440) 628-9160',
+      phoneHref: 'tel:+14406289160',
+      directions: 'https://www.google.com/maps/dir/?api=1&destination=12671%20State%20Rd%2C%20North%20Royalton%2C%20OH%2044133',
+      googleListing: 'https://www.google.com/maps?cid=11227072067638601243',
+      reviewRating: '3.9',
+      reviewCount: 54,
       signupBonusPoints: 100,
       purchaseBonusPoints: 10
     };
@@ -113,17 +121,58 @@
 
     function HomeView() {
       return `
-        <main class="store-home">
-          <div class="store-home__content">
-            <p class="store-home__location">${STORE.location}</p>
-            <h1>${STORE.name}</h1>
-            <p class="store-home__description">Vape &amp; smoke shop</p>
-            <button type="button" class="store-home__shop" onclick="navigate('shop')">
-              Browse the shop <span aria-hidden="true">→</span>
-            </button>
-            <p class="store-home__note">Demo catalog. In-store availability may vary.</p>
-          </div>
-        </main>
+        <div class="store-home">
+          <header class="home-header">
+            <a class="home-brand" href="#home">${STORE.name}</a>
+            <nav aria-label="Main navigation">
+              <button type="button" onclick="navigate('shop')">Shop</button>
+              <a href="#reviews">Reviews</a>
+              <a href="#visit">Visit</a>
+            </nav>
+          </header>
+          <main id="home">
+            <section class="home-hero" aria-labelledby="home-title">
+              <div class="store-home__content">
+                <p class="store-home__location">${STORE.location}</p>
+                <h1 id="home-title">${STORE.name}</h1>
+                <p class="store-home__description">Your local vape &amp; smoke shop. Browse devices, pods, e-liquids, and disposables, or stop by our State Road storefront.</p>
+                <div class="home-actions">
+                  <button type="button" class="store-home__shop" onclick="navigate('shop')">Browse the shop <span aria-hidden="true">→</span></button>
+                  <a class="home-link" href="${STORE.directions}" target="_blank" rel="noopener">Get directions</a>
+                </div>
+              </div>
+            </section>
+            <div class="home-details">
+              <section id="reviews" class="home-panel" aria-labelledby="reviews-title">
+                <h2 id="reviews-title">Google reviews</h2>
+                <p class="home-rating"><span class="home-star" aria-hidden="true">★</span> <strong>${STORE.reviewRating}<span class="home-rating-scale"> / 5</span></strong> <span>from ${STORE.reviewCount} reviews</span></p>
+                <figure class="home-review">
+                  <blockquote>“Very kind owner, gives discounts to regular customers.”</blockquote>
+                  <figcaption>Zarin T. · Google · 5 out of 5</figcaption>
+                </figure>
+                <figure class="home-review">
+                  <blockquote>“Great service every time and a nice selection”</blockquote>
+                  <figcaption>Christopher M. · Google · 5 out of 5</figcaption>
+                </figure>
+                <a class="home-link" href="${STORE.googleListing}" target="_blank" rel="noopener">See all reviews on Google</a>
+              </section>
+              <section id="visit" class="home-panel" aria-labelledby="visit-title">
+                <h2 id="visit-title">Visit Fog Smoke</h2>
+                <address>
+                  <a href="${STORE.directions}" target="_blank" rel="noopener">${STORE.street}<br>${STORE.cityLine}</a>
+                  <a href="${STORE.phoneHref}">${STORE.phone}</a>
+                </address>
+                <h3>Store hours</h3>
+                <dl class="home-hours">
+                  <div><dt>Monday–Saturday</dt><dd>10 AM–10 PM</dd></div>
+                  <div><dt>Sunday</dt><dd>11 AM–8 PM</dd></div>
+                </dl>
+                <a class="home-link" href="${STORE.directions}" target="_blank" rel="noopener">Get directions</a>
+              </section>
+            </div>
+          </main>
+          <footer class="home-footer">${STORE.name} · ${STORE.location} <a href="${STORE.phoneHref}">${STORE.phone}</a></footer>
+        </div>
       `;
     }
 
@@ -138,7 +187,6 @@
         <div class="header">
           <div class="header-content">
             <div class="logo-section">
-              <div class="logo-icon">💨</div>
               <div class="logo-text">${STORE.name}</div>
             </div>
             <div class="header-actions">
@@ -157,7 +205,11 @@
           ` : ''}
         </div>
 
-        <div class="main-content">
+        <main class="main-content">
+          <div class="shop-heading">
+            <h1>Shop Fog Smoke</h1>
+            <p>Demo catalog. Call the store for current availability.</p>
+          </div>
           ${user ? `<p style="color: var(--text-secondary); margin-bottom: 24px;">Welcome back, ${user.name}!</p>` : ''}
 
           <div class="search-section">
@@ -193,10 +245,8 @@
 
           <div class="category-tabs">
             ${categories.map(cat => `
-              <div class="category-tab ${appState.currentCategory === cat ? 'active' : ''}" 
-                   onclick="setCategory('${cat}')">
-                ${cat === 'All' ? '🔥' : cat === 'Disposables' ? '💨' : cat === 'Pods' ? '📦' : cat === 'E-Liquid' ? '💧' : '📱'} ${cat}
-              </div>
+              <button type="button" class="category-tab ${appState.currentCategory === cat ? 'active' : ''}"
+                      aria-pressed="${appState.currentCategory === cat}" onclick="setCategory('${cat}')">${cat}</button>
             `).join('')}
           </div>
 
@@ -218,7 +268,7 @@
               ${filteredProducts.map(product => renderProductCard(product, false)).join('')}
             </div>
           `}
-        </div>
+        </main>
 
         ${appState.cart.length > 0 ? `
           <div class="cart-float" onclick="navigate('cart')">
@@ -237,7 +287,7 @@
       return `
         <div class="product-card">
           ${isFeatured ? '<div class="product-badge">Featured</div>' : ''}
-          <div class="product-image">${product.emoji}</div>
+          <div class="product-image">${renderCatalogPhoto(product)}</div>
           <div class="product-category">${product.category}</div>
           <div class="product-name">${product.name}</div>
           <div class="product-flavor">${product.flavor}</div>
@@ -246,7 +296,7 @@
           </div>
           <div class="product-footer">
             <div class="product-price">$${product.price.toFixed(2)}</div>
-            <button class="add-btn ${inCart ? 'added' : ''}" onclick="handleAddToCart('${product.id}')">
+            <button type="button" class="add-btn ${inCart ? 'added' : ''}" aria-label="Add ${product.name} to cart" onclick="handleAddToCart('${product.id}')">
               ${inCart ? '✓' : '+'}
             </button>
           </div>
@@ -566,7 +616,7 @@
                 const product = PRODUCTS.find(p => p.id === item.id);
                 return `
                   <div class="cart-item">
-                    <div class="item-image">${product.emoji}</div>
+                    <div class="item-image">${renderCatalogPhoto(product)}</div>
                     <div class="item-details">
                       <div class="item-name">${product.name}</div>
                       <div class="item-variant">${product.flavor} • ${product.puffs}</div>
@@ -866,6 +916,7 @@
       appState.currentView = view;
       appState.searchQuery = ''; // Reset search on navigation
       render();
+      window.scrollTo(0, 0);
     }
 
     function calculateTotal() {
@@ -926,7 +977,7 @@
       intro.addEventListener('animationend', (event) => {
         if (event.target === intro) finish();
       });
-      window.setTimeout(finish, 2100);
+      window.setTimeout(finish, 3550);
     }
 
     function init() {
