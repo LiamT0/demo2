@@ -15,7 +15,7 @@
 git init
 git add .
 git commit -m "Initial commit"
-git remote add origin https://github.com/yourusername/allpuffs.git
+git remote add origin https://github.com/LiamT0/demo2.git
 git push -u origin main
 ```
 
@@ -53,7 +53,7 @@ netlify deploy --prod
 
 1. Go to **Site settings** → **Domain management**
 2. Click **Add custom domain**
-3. Enter your domain (e.g., `allpuffs.com`)
+3. Enter your domain (e.g., `example.com`)
 4. Follow DNS configuration instructions
 
 ### Environment Variables
@@ -92,7 +92,7 @@ const STORE = {
 
 ### 2. Configure Products
 
-Edit `js/app.js` to add/modify products:
+Edit `js/catalog.js` to change the sample products shared by the storefront and POS demo:
 ```javascript
 const PRODUCTS = [
   {
@@ -270,7 +270,7 @@ Run Lighthouse audit:
 
 ## ✨ You're Live!
 
-Your AllPuffs site is now deployed at:
+Your Fog Smoke site is now deployed at:
 `https://your-site-name.netlify.app`
 
 Next steps:
