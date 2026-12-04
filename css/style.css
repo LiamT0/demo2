@@ -486,12 +486,173 @@
       background: var(--accent);
     }
 
-    /* Age Gate */
+    /* Smoke intro and age gate */
+    .smoke-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #10161b;
+      animation: smoke-reveal 1.85s ease-in-out both;
+    }
+
+    .smoke-intro[hidden] {
+      display: none;
+    }
+
+    .smoke-intro__plume {
+      position: absolute;
+      z-index: -1;
+      inset: -25%;
+      background:
+        radial-gradient(ellipse 30% 8% at 44% 58%, #c1d4db66, transparent 100%),
+        radial-gradient(ellipse 32% 12% at 56% 47%, #9eb5c373, transparent 100%),
+        radial-gradient(ellipse 24% 15% at 62% 40%, #b7cbd34d, transparent 100%),
+        radial-gradient(ellipse 32% 16% at 35% 57%, #658b9b80, transparent 100%),
+        radial-gradient(ellipse 40% 24% at 51% 52%, #354c60, transparent 100%);
+      filter: blur(14px);
+      animation: smoke-drift 1.85s cubic-bezier(.18, .65, .26, 1) both;
+    }
+
+    .smoke-intro__plume--far {
+      filter: blur(30px);
+      animation-direction: reverse;
+      opacity: .72;
+    }
+
+    .smoke-intro__wordmark,
+    .age-wordmark {
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .smoke-intro__wordmark {
+      color: #f1f5f7;
+      font-size: clamp(2rem, 9vw, 6rem);
+      letter-spacing: .19em;
+      text-indent: .19em;
+      text-shadow: 0 8px 32px #10161b;
+      animation: smoke-wordmark 1.85s ease-out both;
+    }
+
+    @keyframes smoke-drift {
+      from { transform: translate(-18%, 36%) scale(.72) rotate(-19deg); }
+      to { transform: translate(17%, -19%) scale(1.24) rotate(16deg); }
+    }
+
+    @keyframes smoke-wordmark {
+      0% { opacity: 0; transform: translateY(8px); }
+      36%, 70% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-5px); }
+    }
+
+    @keyframes smoke-reveal {
+      0%, 62% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .smoke-intro,
+      .smoke-intro__plume,
+      .smoke-intro__wordmark {
+        animation-duration: 1ms;
+      }
+    }
+
+    .store-home {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 56px 24px;
+      background: radial-gradient(ellipse at 60% 42%, #243845, #10161b 68%);
+      color: #f1f5f7;
+      text-align: center;
+    }
+
+    .store-home::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -20%;
+      background:
+        radial-gradient(ellipse 29% 11% at 48% 67%, #85aeb540, transparent 100%),
+        radial-gradient(ellipse 33% 8% at 48% 57%, #a3bbc446, transparent 100%),
+        radial-gradient(ellipse 26% 11% at 55% 43%, #7196a55e, transparent 100%);
+      filter: blur(22px);
+      transform: rotate(-23deg);
+    }
+
+    .store-home__content {
+      max-width: 720px;
+    }
+
+    .store-home__location {
+      color: #c4d4dd;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .store-home h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(3rem, 10vw, 8rem);
+      font-weight: 800;
+      line-height: .95;
+      letter-spacing: -.075em;
+    }
+
+    .store-home__description {
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      color: #d3e0e5;
+    }
+
+    .store-home__shop {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      padding: 13px 19px;
+      margin-top: 32px;
+      border: 0;
+      border-radius: 7px;
+      background: #e0edf0;
+      color: #162630;
+      font: 700 .95rem 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .store-home__shop:hover {
+      background: #fff;
+    }
+
+    .store-home__shop:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+
+    .store-home__note {
+      margin-top: 17px;
+      color: #c4d4dd;
+      font-size: .8rem;
+    }
+
     .age-gate {
-      min-height: 80vh;
+      min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(ellipse at 48% 4%, #566d80 0%, transparent 68%),
+        linear-gradient(155deg, #202d38, #10161b 82%);
     }
 
     .age-gate-card {
@@ -501,7 +662,7 @@
       padding: 48px 40px;
       max-width: 500px;
       width: 100%;
-      box-shadow: var(--shadow-lg);
+      box-shadow: 0 24px 72px #05080b70;
       text-align: center;
     }
 
@@ -511,9 +672,22 @@
       }
     }
 
-    .age-icon {
-      font-size: 80px;
-      margin-bottom: 24px;
+    .age-wordmark {
+      color: #324959;
+      font-size: 1rem;
+      letter-spacing: .23em;
+      text-indent: .23em;
+      margin-bottom: 18px;
+    }
+
+    .age-error {
+      margin-top: 10px;
+      color: #a42726;
+      font-size: .875rem;
+    }
+
+    .age-error:empty {
+      margin: 0;
     }
 
     .age-title {
@@ -570,19 +744,9 @@
     .checkbox {
       width: 20px;
       height: 20px;
-      border: 2px solid var(--border-medium);
-      border-radius: 4px;
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-    }
-
-    .checkbox.checked {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: white;
+      accent-color: var(--primary);
+      cursor: pointer;
     }
 
     .checkbox-label {

@@ -1,8 +1,3 @@
-const PRODUCTS = [
-      { id: 'p1', name: 'Puff Bar Plus', flavor: 'Strawberry Banana', price: 12.99, emoji: '🍓' },
-      { id: 'p2', name: 'Elf Bar BC5000', flavor: 'Blue Razz Ice', price: 15.99, emoji: '🫐' }
-    ];
-
     let cart = [
       { id: 'p1', quantity: 1 },
       { id: 'p2', quantity: 1 }
@@ -21,7 +16,7 @@ const PRODUCTS = [
         <div class="pos-header">
           <div class="store-info">
             <div class="store-logo">💨</div>
-            <div class="store-name">AllPuffs</div>
+            <div class="store-name">Fog Smoke</div>
           </div>
           <div class="pos-status">
             <div class="status-dot"></div>

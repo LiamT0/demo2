@@ -1,6 +1,6 @@
 # Integration Guide
 
-Step-by-step guide to integrate AllPuffs with real payment systems and POS software.
+Step-by-step guide to integrate Fog Smoke with real payment systems and POS software.
 
 ---
 
@@ -55,7 +55,7 @@ const client = new plaid.PlaidApi(
 app.post('/api/plaid/create-link-token', async (req, res) => {
   const response = await client.linkTokenCreate({
     user: { client_user_id: req.body.userId },
-    client_name: 'AllPuffs',
+    client_name: 'Fog Smoke',
     products: ['auth'],
     country_codes: ['US'],
     language: 'en',

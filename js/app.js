@@ -3,42 +3,12 @@
     // ============================================================================
     
     const STORE = {
-      id: 'allpuffs',
-      name: 'AllPuffs',
-      address: '123 Main St',
+      id: 'fog-smoke',
+      name: 'Fog Smoke',
+      location: 'North Royalton, Ohio',
       signupBonusPoints: 100,
       purchaseBonusPoints: 10
     };
-
-    const PRODUCTS = [
-      // Disposables
-      { id: 'p1', name: 'Puff Bar Plus', category: 'Disposables', flavor: 'Strawberry Banana', price: 12.99, emoji: '🍓', featured: true, puffs: '800+' },
-      { id: 'p2', name: 'Elf Bar BC5000', category: 'Disposables', flavor: 'Blue Razz Ice', price: 15.99, emoji: '🫐', featured: true, puffs: '5000' },
-      { id: 'p3', name: 'Lost Mary OS5000', category: 'Disposables', flavor: 'Watermelon Ice', price: 14.99, emoji: '🍉', featured: false, puffs: '5000' },
-      { id: 'p4', name: 'Breeze Pro', category: 'Disposables', flavor: 'Mint', price: 13.99, emoji: '🌿', featured: true, puffs: '2000' },
-      { id: 'p5', name: 'Hyde Edge', category: 'Disposables', flavor: 'Peach Mango', price: 12.99, emoji: '🥭', featured: false, puffs: '1500' },
-      { id: 'p6', name: 'Flum Float', category: 'Disposables', flavor: 'Aloe Grape', price: 14.99, emoji: '🍇', featured: false, puffs: '3000' },
-      { id: 'p7', name: 'Geek Bar Pulse', category: 'Disposables', flavor: 'Mango Peach', price: 16.99, emoji: '🥭', featured: true, puffs: '15000' },
-      { id: 'p8', name: 'RAZ TN9000', category: 'Disposables', flavor: 'Blue Razz', price: 17.99, emoji: '🫐', featured: false, puffs: '9000' },
-      
-      // Pods
-      { id: 'p9', name: 'JUUL Pods', category: 'Pods', flavor: 'Virginia Tobacco', price: 19.99, emoji: '📦', featured: true, puffs: '4-Pack' },
-      { id: 'p10', name: 'Vuse Alto', category: 'Pods', flavor: 'Menthol', price: 18.99, emoji: '📦', featured: false, puffs: '2-Pack' },
-      { id: 'p11', name: 'SMOK Nord Pods', category: 'Pods', flavor: 'Mixed Berry', price: 16.99, emoji: '📦', featured: false, puffs: '3-Pack' },
-      { id: 'p12', name: 'Caliburn Pods', category: 'Pods', flavor: 'Apple Ice', price: 15.99, emoji: '📦', featured: true, puffs: '4-Pack' },
-      
-      // E-Liquids
-      { id: 'p13', name: 'Naked 100', category: 'E-Liquid', flavor: 'Lava Flow', price: 24.99, emoji: '💧', featured: true, puffs: '60ml' },
-      { id: 'p14', name: 'Juice Head', category: 'E-Liquid', flavor: 'Blueberry Lemon', price: 22.99, emoji: '💧', featured: false, puffs: '100ml' },
-      { id: 'p15', name: 'Vapetasia', category: 'E-Liquid', flavor: 'Killer Kustard', price: 21.99, emoji: '💧', featured: true, puffs: '100ml' },
-      { id: 'p16', name: 'Pacha Mama', category: 'E-Liquid', flavor: 'Fuji Apple', price: 23.99, emoji: '💧', featured: false, puffs: '60ml' },
-      
-      // Devices
-      { id: 'p17', name: 'SMOK RPM 5', category: 'Devices', flavor: 'Starter Kit', price: 39.99, emoji: '📱', featured: true, puffs: 'Kit' },
-      { id: 'p18', name: 'GeekVape Aegis', category: 'Devices', flavor: 'Legend 3', price: 69.99, emoji: '📱', featured: false, puffs: 'Mod' },
-      { id: 'p19', name: 'Vaporesso XROS', category: 'Devices', flavor: 'Pod System', price: 29.99, emoji: '📱', featured: false, puffs: 'Kit' },
-      { id: 'p20', name: 'Voopoo Drag X', category: 'Devices', flavor: 'Pro Kit', price: 54.99, emoji: '📱', featured: true, puffs: 'Kit' }
-    ];
 
     let appState = {
       currentView: 'age-gate',
@@ -62,13 +32,16 @@
       appState.ageVerified = true;
     }
 
+    const USER_STORAGE_KEY = 'fogSmokeUser';
+
     function loadUser() {
-      const data = localStorage.getItem('allpuffsUser');
+      // Read the historical key for accounts created before the rebrand.
+      const data = localStorage.getItem(USER_STORAGE_KEY) ?? localStorage.getItem('allpuffsUser');
       return data ? JSON.parse(data) : null;
     }
 
     function saveUser(user) {
-      localStorage.setItem('allpuffsUser', JSON.stringify(user));
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
       appState.currentUser = user;
     }
 
@@ -108,32 +81,49 @@
     function AgeGateView() {
       return `
         <div class="age-gate">
-          <div class="age-gate-card">
-            <div class="age-icon">🛡️</div>
+          <form class="age-gate-card" onsubmit="event.preventDefault(); handleAgeVerify()">
+            <div class="age-wordmark">${STORE.name}</div>
             <h1 class="age-title">Age Verification Required</h1>
             <p class="age-subtitle">You must be 21 or older to enter this site</p>
 
             <div class="form-group">
-              <label class="form-label">Date of Birth</label>
-              <input type="text" class="form-input" id="dob" placeholder="MM/DD/YYYY">
+              <label class="form-label" for="dob">Date of Birth</label>
+              <input type="text" class="form-input" id="dob" placeholder="MM/DD/YYYY" autocomplete="bday" required>
             </div>
 
-            <div class="checkbox-group" onclick="toggleCheckbox('ageCheck')">
-              <div class="checkbox" id="ageCheck"></div>
-              <label class="checkbox-label">
+            <label class="checkbox-group">
+              <input type="checkbox" class="checkbox" id="ageCheck" required>
+              <span class="checkbox-label">
                 I confirm that I am 21 years of age or older and agree to comply with all applicable laws regarding tobacco and vape product purchases.
-              </label>
-            </div>
+              </span>
+            </label>
 
-            <button class="btn btn-primary" style="margin-top: 24px;" onclick="handleAgeVerify()">
+            <button type="submit" class="btn btn-primary" style="margin-top: 24px;">
               Verify Age & Enter
             </button>
+            <p class="age-error" id="age-error" role="alert"></p>
 
             <p class="disclaimer">
               By entering this site, you certify that you are of legal age to purchase tobacco products in your jurisdiction. Federal law prohibits the sale of tobacco and vape products to persons under 21 years of age.
             </p>
-          </div>
+          </form>
         </div>
+      `;
+    }
+
+    function HomeView() {
+      return `
+        <main class="store-home">
+          <div class="store-home__content">
+            <p class="store-home__location">${STORE.location}</p>
+            <h1>${STORE.name}</h1>
+            <p class="store-home__description">Vape &amp; smoke shop</p>
+            <button type="button" class="store-home__shop" onclick="navigate('shop')">
+              Browse the shop <span aria-hidden="true">→</span>
+            </button>
+            <p class="store-home__note">Demo catalog. In-store availability may vary.</p>
+          </div>
+        </main>
       `;
     }
 
@@ -152,6 +142,7 @@
               <div class="logo-text">${STORE.name}</div>
             </div>
             <div class="header-actions">
+              <button class="back-btn" type="button" onclick="navigate('home')">Home</button>
               <div class="user-menu" onclick="handleUserMenu()">
                 👤
                 ${user ? `<div class="points-badge">${user.points}</div>` : ''}
@@ -175,7 +166,7 @@
                 type="text" 
                 class="search-input" 
                 placeholder="Search products, flavors..."
-                value="${appState.searchQuery}"
+                aria-label="Search products"
                 oninput="handleSearch(event)"
               >
               <span class="search-icon">🔍</span>
@@ -678,27 +669,32 @@
     // ============================================================================
     
     function handleAgeVerify() {
-      const dob = document.getElementById('dob').value;
+      const dob = document.getElementById('dob');
       const checkbox = document.getElementById('ageCheck');
-      
-      if (!dob || !checkbox.classList.contains('checked')) {
-        alert('Please complete all fields');
-        return;
-      }
+      const error = document.getElementById('age-error');
+      if (!dob.value || !checkbox.checked) return;
 
-      const age = calculateAge(dob);
-      if (age < 21) {
-        alert('You must be 21 or older to access this site');
+      const age = calculateAge(dob.value);
+      if (age === null || age < 21) {
+        error.textContent = age === null
+          ? 'Enter a valid date of birth in MM/DD/YYYY format.'
+          : 'You must be 21 or older to access this site.';
+        dob.focus();
         return;
       }
 
       saveAgeVerification();
-      navigate('shop');
+      navigate('home');
     }
 
     function handleSearch(event) {
-      appState.searchQuery = event.target.value;
+      const input = event.target;
+      const { value, selectionStart, selectionEnd } = input;
+      appState.searchQuery = value;
       render();
+      const updatedInput = document.querySelector('.search-input');
+      updatedInput.focus({ preventScroll: true });
+      updatedInput.setSelectionRange(selectionStart, selectionEnd);
     }
 
     function setCategory(category) {
@@ -880,25 +876,17 @@
     }
 
     function calculateAge(dob) {
-      const parts = dob.split('/');
-      if (parts.length !== 3) return 0;
-      const birthDate = new Date(parts[2], parts[0] - 1, parts[1]);
+      const parts = dob.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!parts) return null;
+      const [, month, day, year] = parts.map(Number);
+      const birthDate = new Date(year, month - 1, day);
       const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const m = today.getMonth() - birthDate.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+      if (birthDate.getFullYear() !== year || birthDate.getMonth() !== month - 1 ||
+          birthDate.getDate() !== day || birthDate > today) return null;
+      let age = today.getFullYear() - year;
+      if (today.getMonth() + 1 < month ||
+          (today.getMonth() + 1 === month && today.getDate() < day)) age--;
       return age;
-    }
-
-    function toggleCheckbox(id) {
-      const checkbox = document.getElementById(id);
-      if (checkbox.classList.contains('checked')) {
-        checkbox.classList.remove('checked');
-        checkbox.innerHTML = '';
-      } else {
-        checkbox.classList.add('checked');
-        checkbox.innerHTML = '✓';
-      }
     }
 
     function render() {
@@ -907,6 +895,7 @@
 
       switch (appState.currentView) {
         case 'age-gate': content = AgeGateView(); break;
+        case 'home': content = HomeView(); break;
         case 'shop': content = ShopView(); break;
         case 'signup': content = SignUpView(); break;
         case 'rewards': content = RewardsView(); break;
@@ -915,12 +904,31 @@
       }
 
       app.innerHTML = content;
+      const searchInput = app.querySelector('.search-input');
+      if (searchInput) searchInput.value = appState.searchQuery;
     }
 
     // ============================================================================
     // INIT
     // ============================================================================
     
+    function showSmokeIntro() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const intro = document.getElementById('smoke-intro');
+      const app = document.getElementById('app');
+      app.inert = true;
+      intro.hidden = false;
+
+      const finish = () => {
+        intro.hidden = true;
+        app.inert = false;
+      };
+      intro.addEventListener('animationend', (event) => {
+        if (event.target === intro) finish();
+      });
+      window.setTimeout(finish, 2100);
+    }
+
     function init() {
       appState.ageVerified = loadAgeVerification();
       appState.currentUser = loadUser();
@@ -928,10 +936,11 @@
       if (!appState.ageVerified) {
         appState.currentView = 'age-gate';
       } else {
-        appState.currentView = 'shop';
+        appState.currentView = 'home';
       }
 
       render();
+      if (!appState.ageVerified) showSmokeIntro();
     }
 
     init();
